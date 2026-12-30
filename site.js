@@ -1,5 +1,5 @@
 import { presentationTitleSize, secureLink, universityLogo, universityPageHref, validEmail, validTitleColor } from "./model.js";
-import { byId, connectContent, logoImage, node, preview } from "./view.js";
+import { byId, connectContent, logoImage, node, pageHref, preview } from "./view.js";
 
 let content;
 let activeFilter = "전체";
@@ -28,8 +28,7 @@ function renderBrandLogos(logos) {
   track.replaceChildren(...groups);
 }
 
-function renderUniversities(universities) {
-  const schools = [...universities].sort((a, b) => a.name.localeCompare(b.name, "ko-KR"));
+function renderUniversityBranding(schools) {
   const brandedSchools = new Map();
   for (const school of schools) {
     const logo = universityLogo(school.name);
@@ -49,7 +48,9 @@ function renderUniversities(universities) {
     item.append(link);
     return item;
   }));
+}
 
+function renderUniversities(schools) {
   byId("school-count").textContent = schools.length ? schools.length + "개 대학 참여" : "";
   const cards = schools.map(({ id, name, role }) => {
     const item = node("li");
@@ -63,8 +64,10 @@ function renderUniversities(universities) {
     item.append(card);
     return item;
   });
-  byId("school-list").replaceChildren(...cards);
-  byId("universities").hidden = !cards.length;
+  const list = byId("school-list");
+  list.replaceChildren(...cards);
+  list.hidden = !cards.length;
+  byId("schools-empty").hidden = Boolean(cards.length);
 }
 
 function sessionHeading(item, expandable) {
@@ -265,23 +268,30 @@ function renderHeroSubtitle(subtitle, highlight) {
   renderHighlightedText(line, subtitle, highlight, boldRanges);
 }
 
-function render(data) {
-  content = data;
-  const title = data.title || "행사명";
-  document.title = title;
-  byId("brand-title").textContent = title;
+function renderHome(data, title) {
   const displayTitle = (data.heroTitle?.trim() || title).replace(/^(.+?) 연합 학술회$/, "$1\n연합 학술회");
   renderHighlightedText(byId("event-title"), displayTitle, data.titleHighlight);
-  const subtitle = data.heroSubtitle?.trim() || "";
-  renderHeroSubtitle(subtitle, data.subtitleHighlight);
+  renderHeroSubtitle(data.heroSubtitle?.trim() || "", data.subtitleHighlight);
   byId("event-edition").textContent = data.edition;
   byId("event-edition").hidden = !data.edition;
   document.querySelector(".edition-rule").hidden = !data.edition;
   renderHighlightedText(byId("event-description"), data.description, data.descriptionHighlight);
   byId("event-date").textContent = data.date;
   byId("event-venue").textContent = data.venue;
-  byId("program-date").textContent = data.date;
+  byId("registration-grid").replaceChildren(
+    registrationCard("참가 등록", "참가 등록하기", data.registration),
+    registrationCard("발표 초록 제출", "초록 제출하기", data.abstract),
+  );
+}
+
+function render(data) {
+  content = data;
+  const title = data.title || "NEXT";
+  const pageTitle = byId("page-title")?.textContent;
+  document.title = pageTitle ? pageTitle + " | " + title : title;
+  byId("brand-title").textContent = title;
   byId("footer-title").textContent = title;
+  const subtitle = data.heroSubtitle?.trim() || "";
   const footerSubtitle = byId("footer-subtitle");
   footerSubtitle.textContent = subtitle;
   footerSubtitle.hidden = !subtitle;
@@ -291,17 +301,20 @@ function render(data) {
   email.textContent = email.hidden ? "" : data.contact.email;
   if (email.hidden) email.removeAttribute("href");
   else email.href = "mailto:" + data.contact.email;
-  renderUniversities(data.universities);
-  renderProgram();
-  byId("registration-grid").replaceChildren(
-    registrationCard("참가 등록", "참가 등록하기", data.registration),
-    registrationCard("발표 초록 제출", "초록 제출하기", data.abstract),
-  );
-  renderNotices(data.notices);
-  renderGallery(data.gallery ?? []);
+  const schools = [...data.universities].sort((a, b) => a.name.localeCompare(b.name, "ko-KR"));
+  renderUniversityBranding(schools);
+
+  if (byId("event-title")) renderHome(data, title);
+  if (byId("school-list")) renderUniversities(schools);
+  if (byId("schedule")) {
+    byId("program-date").textContent = data.date;
+    renderProgram();
+  }
+  if (byId("notice-list")) renderNotices(data.notices);
+  if (byId("gallery-list")) renderGallery(data.gallery ?? []);
 }
 
-galleryDialog.addEventListener("close", () => {
+galleryDialog?.addEventListener("close", () => {
   if (!galleryDialog.open) galleryFullImage.removeAttribute("src");
 });
 
@@ -335,5 +348,21 @@ document.addEventListener("keydown", (event) => {
     menuButton.focus();
   }
 });
+
+if (preview) {
+  document.querySelectorAll("[data-page-link]").forEach((link) => {
+    link.href = pageHref(link.getAttribute("href"));
+  });
+}
+
+if (byId("event-title")) {
+  const sections = new Set(["universities", "program", "notices", "gallery"]);
+  function followSectionLink() {
+    const section = window.location.hash.slice(1);
+    if (sections.has(section)) window.location.replace(pageHref("./" + section + ".html"));
+  }
+  followSectionLink();
+  window.addEventListener("hashchange", followSectionLink);
+}
 
 connectContent(render);

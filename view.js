@@ -3,6 +3,13 @@ import { validateContent } from "./model.js";
 export const byId = (id) => document.getElementById(id);
 export const preview = new URLSearchParams(window.location.search).has("preview") && window.parent !== window;
 
+export function pageHref(href) {
+  if (!preview) return href;
+  const url = new URL(href, window.location.href);
+  url.searchParams.set("preview", "1");
+  return url.href;
+}
+
 export function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;

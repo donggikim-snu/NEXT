@@ -15,6 +15,8 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.section-page { display: flex; flex-direction: column; min-height: 100vh; }
+.section-page main { flex: 1; }
 a { color: inherit; }
 a, button { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -38,7 +40,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes brand-logo-scroll { to { transform: translateX(-50%); } }
 .site-nav { display: flex; align-items: center; gap: clamp(1rem, 3.2vw, 2.4rem); margin-left: auto; }
 .site-nav a { font-size: .94rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.site-nav a:hover { text-decoration: underline; text-underline-offset: .35em; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .35em; }
+.site-nav .mobile-registration { display: none; }
 .menu-toggle { display: none; }
 .button { display: inline-flex; min-height: 3.15rem; justify-content: center; align-items: center; padding: .58rem 1.25rem; border-radius: .45rem; border: 1px solid transparent; background: var(--navy); color: #fff; text-decoration: none; font-weight: 750; white-space: nowrap; transition: background-color .18s, color .18s, border-color .18s; }
 .button:hover { background: #23466e; }
@@ -73,7 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .load-status { padding: .9rem 0; margin-block: 1rem; color: #63350e; }
 .section { padding-block: clamp(3.45rem, 6vw, 5.6rem); scroll-margin-top: 1rem; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .7rem 1.5rem; margin-bottom: 1.6rem; }
-.section-heading h2 { margin: 0; font-size: clamp(1.95rem, 4.1vw, 3.1rem); line-height: 1.12; font-weight: 860; letter-spacing: -.075em; }
+.section-heading :is(h1, h2) { margin: 0; font-size: clamp(1.95rem, 4.1vw, 3.1rem); line-height: 1.12; font-weight: 860; letter-spacing: -.075em; }
 .section-heading p { margin: 0; color: var(--muted); font-size: .98rem; }
 .section-heading .under-title { margin-top: .42rem; }
 .school-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
@@ -120,7 +123,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .registration-card p { margin: 0; color: var(--muted); }
 .registration-card .deadline { color: var(--ink); font-weight: 730; }
 .registration-card .unavailable { display: inline-flex; align-items: center; min-height: 2.72rem; padding: .3rem .75rem; border-radius: .35rem; color: #506478; background: #edf2f7; font-size: .92rem; }
-.notices { padding-top: 0; }
 .notice-list { border-top: 2px solid var(--navy); }
 .notice-list details { border-bottom: 1px solid var(--line); }
 .notice-list summary { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 1rem; align-items: center; gap: .6rem 1rem; padding: 1.02rem .4rem; cursor: pointer; list-style: none; font-weight: 720; }
@@ -168,6 +170,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .site-nav { display: none; position: absolute; z-index: 4; top: 100%; left: 0; right: 0; padding: .4rem; border: 1px solid var(--line); background: #fff; border-radius: 0 0 .4rem .4rem; box-shadow: 0 .55rem 1.15rem #14233a24; }
   .site-nav.is-open { display: grid; gap: 0; }
   .site-nav a { padding: .65rem .8rem; }
+  .site-nav .mobile-registration { display: block; }
   .hero { background-image: linear-gradient(90deg, #0a1a2ef7 0%, #0a1a2ed9 47%, #0a1a2e81 100%), url("./assets/auditorium.webp?v=2"); background-position: center, 74% center; }
   .hero-inner { min-height: 33rem; padding-block: 2.75rem 1.75rem; }
   .hero h1 { font-size: clamp(2.7rem, 11vw, 4.4rem); letter-spacing: -.075em; }

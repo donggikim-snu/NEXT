@@ -1,11 +1,11 @@
 import { secureLink, textSizeOrNull, universityLogo } from "./model.js";
-import { byId, connectContent, logoImage, node, preview } from "./view.js";
+import { byId, connectContent, logoImage, node, pageHref } from "./view.js";
 
 const schoolId = new URLSearchParams(window.location.search).get("school");
-const home = preview ? "./?preview=1" : "./";
-byId("profile-home").href = home;
-byId("profile-back").href = home + "#universities";
-byId("profile-missing-back").href = home + "#universities";
+const universityList = pageHref("./universities.html");
+byId("profile-home").href = pageHref("./");
+byId("profile-back").href = universityList;
+byId("profile-missing-back").href = universityList;
 
 function personDetails(person, fallback, sections = []) {
   const details = node("article", person.photo ? "profile-person has-portrait" : "profile-person");
