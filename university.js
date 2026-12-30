@@ -40,7 +40,9 @@ function personDetails(person, fallback, sections = []) {
 
 function render(data) {
   const university = data.universities.find(({ id }) => id === schoolId);
-  byId("profile-home").textContent = data.title || "연합 학술회";
+  const home = byId("profile-home");
+  home.textContent = data.title || "NEXT";
+  home.hidden = false;
   byId("profile-content").hidden = !university;
   byId("profile-missing").hidden = Boolean(university);
   if (!university) {

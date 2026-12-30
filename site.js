@@ -273,11 +273,14 @@ function renderHome(data, title) {
   renderHighlightedText(byId("event-title"), displayTitle, data.titleHighlight);
   renderHeroSubtitle(data.heroSubtitle?.trim() || "", data.subtitleHighlight);
   byId("event-edition").textContent = data.edition;
-  byId("event-edition").hidden = !data.edition;
-  document.querySelector(".edition-rule").hidden = !data.edition;
-  renderHighlightedText(byId("event-description"), data.description, data.descriptionHighlight);
+  byId("event-edition-row").hidden = !data.edition;
+  const description = byId("event-description");
+  renderHighlightedText(description, data.description, data.descriptionHighlight);
+  description.hidden = !data.description.trim();
   byId("event-date").textContent = data.date;
   byId("event-venue").textContent = data.venue;
+  byId("hero-copy").hidden = false;
+  byId("event-facts").hidden = false;
   byId("registration-grid").replaceChildren(
     registrationCard("참가 등록", "참가 등록하기", data.registration),
     registrationCard("발표 초록 제출", "초록 제출하기", data.abstract),
@@ -289,8 +292,12 @@ function render(data) {
   const title = data.title || "NEXT";
   const pageTitle = byId("page-title")?.textContent;
   document.title = pageTitle ? pageTitle + " | " + title : title;
-  byId("brand-title").textContent = title;
-  byId("footer-title").textContent = title;
+  const brand = byId("brand-title");
+  brand.textContent = title;
+  brand.hidden = false;
+  const footerTitle = byId("footer-title");
+  footerTitle.textContent = title;
+  footerTitle.hidden = false;
   const subtitle = data.heroSubtitle?.trim() || "";
   const footerSubtitle = byId("footer-subtitle");
   footerSubtitle.textContent = subtitle;
